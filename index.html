@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f2027" />
+  <meta name="description" content="Offline E-Learning Platform for Basic Schools in Rural Ghana" />
+  <title>EduGhana – Learn Without Limits</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- OFFLINE BANNER -->
+<div id="offline-banner" class="offline-banner hidden">
+  <span class="dot pulse"></span> You're offline — all content still available
+</div>
+
+<!-- NAV -->
+<nav class="navbar" id="navbar">
+  <div class="nav-brand">
+    <div class="brand-icon">📚</div>
+    <span>EduGhana</span>
+  </div>
+  <div class="nav-links" id="navLinks">
+    <a href="#" class="nav-link active" data-view="dashboard">Dashboard</a>
+    <a href="#" class="nav-link" data-view="lessons">Lessons</a>
+    <a href="#" class="nav-link" data-view="quizzes">Quizzes</a>
+    <a href="#" class="nav-link" data-view="progress">Progress</a>
+  </div>
+  <div class="nav-right">
+    <div class="user-chip">
+      <span id="userRole">Student</span>
+      <button id="switchRole" class="role-btn" title="Switch Role">⇄</button>
+    </div>
+    <button class="hamburger" id="hamburger">☰</button>
+  </div>
+</nav>
+
+<!-- MAIN APP -->
+<main class="app-shell">
+
+  <!-- ====== DASHBOARD VIEW ====== -->
+  <section class="view active" id="view-dashboard">
+    <div class="hero-block">
+      <div class="hero-text">
+        <p class="hero-tag">Basic Schools of Ghana</p>
+        <h1 class="hero-heading">Learn Anywhere.<br/><em>Even Offline.</em></h1>
+        <p class="hero-sub">Access lessons, quizzes, and notes — no internet required. Powered by your school's tablets and computers.</p>
+        <div class="hero-cta">
+          <button class="btn-primary" onclick="switchView('lessons')">Browse Lessons</button>
+          <button class="btn-outline" onclick="switchView('quizzes')">Take a Quiz</button>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="book-stack">
+          <div class="book b1">Mathematics</div>
+          <div class="book b2">Science</div>
+          <div class="book b3">English</div>
+          <div class="book b4">Social Studies</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num" id="statLessons">12</div>
+        <div class="stat-label">Lessons Available</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statQuizzes">8</div>
+        <div class="stat-label">Quizzes Ready</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statCompleted">0</div>
+        <div class="stat-label">Completed Today</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statScore">—</div>
+        <div class="stat-label">Best Quiz Score</div>
+      </div>
+    </div>
+
+    <div class="section-heading">Continue Learning</div>
+    <div class="lesson-grid" id="recentLessons"></div>
+  </section>
+
+  <!-- ====== LESSONS VIEW ====== -->
+  <section class="view" id="view-lessons">
+    <div class="view-header">
+      <h2>All Lessons</h2>
+      <div class="filter-row">
+        <button class="filter-btn active" data-subject="all">All Subjects</button>
+        <button class="filter-btn" data-subject="math">Mathematics</button>
+        <button class="filter-btn" data-subject="science">Science</button>
+        <button class="filter-btn" data-subject="english">English</button>
+        <button class="filter-btn" data-subject="social">Social Studies</button>
+      </div>
+    </div>
+    <div class="lesson-grid" id="allLessons"></div>
+  </section>
+
+  <!-- ====== LESSON READER ====== -->
+  <section class="view" id="view-reader">
+    <div class="reader-header">
+      <button class="back-btn" onclick="switchView('lessons')">← Back</button>
+      <span id="readerBreadcrumb"></span>
+    </div>
+    <article class="lesson-content" id="lessonContent"></article>
+    <div class="reader-nav">
+      <button class="btn-outline" id="prevLesson">← Previous</button>
+      <button class="btn-primary" id="nextLesson">Next Lesson →</button>
+    </div>
+  </section>
+
+  <!-- ====== QUIZZES VIEW ====== -->
+  <section class="view" id="view-quizzes">
+    <div class="view-header">
+      <h2>Quizzes</h2>
+      <p class="view-sub">Test your knowledge. Results are saved locally.</p>
+    </div>
+    <div class="quiz-grid" id="quizGrid"></div>
+  </section>
+
+  <!-- ====== QUIZ RUNNER ====== -->
+  <section class="view" id="view-quiz-runner">
+    <div class="quiz-runner-wrap">
+      <div class="quiz-top-bar">
+        <button class="back-btn" onclick="exitQuiz()">✕ Exit</button>
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressFill"></div></div>
+        <div class="quiz-counter" id="quizCounter">1 / 5</div>
+      </div>
+      <div class="quiz-card" id="quizCard">
+        <div class="question-num" id="questionNum">Question 1</div>
+        <div class="question-text" id="questionText"></div>
+        <div class="options-grid" id="optionsGrid"></div>
+        <button class="btn-primary mt-2" id="nextQuestion" style="display:none" onclick="nextQuestion()">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== QUIZ RESULT ====== -->
+  <section class="view" id="view-quiz-result">
+    <div class="result-wrap">
+      <div class="result-icon" id="resultIcon">🏆</div>
+      <h2 id="resultTitle">Well Done!</h2>
+      <div class="result-score" id="resultScore">8 / 10</div>
+      <p id="resultMsg"></p>
+      <div class="result-actions">
+        <button class="btn-primary" onclick="switchView('quizzes')">More Quizzes</button>
+        <button class="btn-outline" onclick="switchView('dashboard')">Dashboard</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== PROGRESS VIEW ====== -->
+  <section class="view" id="view-progress">
+    <div class="view-header">
+      <h2>Your Progress</h2>
+    </div>
+    <div class="progress-grid" id="progressGrid"></div>
+    <div class="score-history">
+      <h3>Quiz History</h3>
+      <table class="score-table" id="scoreTable">
+        <thead><tr><th>Quiz</th><th>Score</th><th>Date</th></tr></thead>
+        <tbody id="scoreBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ====== TEACHER UPLOAD PANEL ====== -->
+  <section class="view" id="view-teacher">
+    <div class="view-header">
+      <h2>Teacher Panel</h2>
+      <p class="view-sub">Upload lessons and create quizzes for students.</p>
+    </div>
+    <div class="teacher-grid">
+      <!-- Upload Lesson -->
+      <div class="teacher-card">
+        <h3>📄 Upload a Lesson</h3>
+        <div class="form-group">
+          <label>Lesson Title</label>
+          <input type="text" id="lessonTitle" placeholder="e.g. Fractions – Part 1" />
+        </div>
+        <div class="form-group">
+          <label>Subject</label>
+          <select id="lessonSubject">
+            <option value="math">Mathematics</option>
+            <option value="science">Science</option>
+            <option value="english">English</option>
+            <option value="social">Social Studies</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Class / Grade</label>
+          <select id="lessonGrade">
+            <option value="B4">Basic 4</option>
+            <option value="B5">Basic 5</option>
+            <option value="B6">Basic 6</option>
+            <option value="JHS1">JHS 1</option>
+            <option value="JHS2">JHS 2</option>
+            <option value="JHS3">JHS 3</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Content (Markdown or plain text)</label>
+          <textarea id="lessonBody" rows="8" placeholder="Type lesson content here…"></textarea>
+        </div>
+        <button class="btn-primary" onclick="teacherUploadLesson()">Save Lesson</button>
+        <div id="lessonSaveMsg" class="save-msg"></div>
+      </div>
+
+      <!-- Create Quiz -->
+      <div class="teacher-card">
+        <h3>✏️ Create a Quiz</h3>
+        <div class="form-group">
+          <label>Quiz Title</label>
+          <input type="text" id="quizTitle" placeholder="e.g. Fractions Quiz 1" />
+        </div>
+        <div class="form-group">
+          <label>Subject</label>
+          <select id="quizSubject">
+            <option value="math">Mathematics</option>
+            <option value="science">Science</option>
+            <option value="english">English</option>
+            <option value="social">Social Studies</option>
+          </select>
+        </div>
+        <div id="quizQuestions">
+          <div class="question-builder" data-qnum="1">
+            <strong>Q1</strong>
+            <input type="text" class="q-text" placeholder="Question text" />
+            <div class="options-builder">
+              <input type="text" class="q-opt" placeholder="Option A" />
+              <input type="text" class="q-opt" placeholder="Option B" />
+              <input type="text" class="q-opt" placeholder="Option C" />
+              <input type="text" class="q-opt" placeholder="Option D" />
+            </div>
+            <div class="form-group">
+              <label>Correct Answer</label>
+              <select class="q-correct">
+                <option value="0">A</option>
+                <option value="1">B</option>
+                <option value="2">C</option>
+                <option value="3">D</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <button class="btn-outline mt-1" onclick="addQuestion()">+ Add Question</button>
+        <button class="btn-primary mt-1" onclick="teacherSaveQuiz()">Save Quiz</button>
+        <div id="quizSaveMsg" class="save-msg"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- TOAST -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
